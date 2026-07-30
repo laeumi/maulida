@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arka Studio — Digital Craft</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Space Grotesk', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            base: '#0a0a0a',
+            surface: '#141414',
+            card: '#1a1a1a',
+            border: '#2a2a2a',
+            muted: '#777777',
+            fg: '#e8e8e8',
+            accent: '#FF6B35',
+            'accent-light': '#FF8F5E',
+            'accent-dark': '#CC5529',
+            warm: '#FFB088',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --accent: #FF6B35;
+      --accent-light: #FF8F5E;
+      --base: #0a0a0a;
+      --surface: #141414;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) var(--base);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--base);
+      color: #e8e8e8;
+      overflow-x: hidden;
+    }
+
+    /* === KUSTOM SCROLLBAR === */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--base); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+
+    /* === HERO MESH GRADIENT === */
+    .hero-mesh {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .hero-mesh .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.35;
+      animation: blobFloat 12s ease-in-out infinite alternate;
+    }
+
+    .hero-mesh .blob:nth-child(1) {
+      width: 600px; height: 600px;
+      background: #FF6B35;
+      top: -15%; left: -10%;
+      animation-delay: 0s;
+    }
+
+    .hero-mesh .blob:nth-child(2) {
+      width: 500px; height: 500px;
+      background: #CC5529;
+      bottom: -20%; right: -5%;
+      animation-delay: -4s;
+      animation-duration: 15s;
+    }
+
+    .hero-mesh .blob:nth-child(3) {
+      width: 350px; height: 350px;
+      background: #FFB088;
+      top: 40%; left: 50%;
+      animation-delay: -8s;
+      animation-duration: 18s;
+    }
+
+    @keyframes blobFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+      100% { transform: translate(30px, -10px) scale(1.02); }
+    }
+
+    /* === GRID PATTERN OVERLAY === */
+    .grid-pattern {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: 1;
+    }
+
+    /* === NOISE TEXTURE === */
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 256px 256px;
+    }
+
+    /* === ANIMASI REVEAL === */
+    .reveal {
+      opacity: 0;
+      transform: translateY(50px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* === KARTU LAYANAN HOVER === */
+    .service-card {
+      position: relative;
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: hidden;
+    }
+
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 107, 53, 0.3);
+      box-shadow: 0 20px 60px -15px rgba(255, 107, 53, 0.15);
+    }
+
+    .service-card:hover::before { opacity: 1; }
+
+    .service-card .icon-wrap {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--accent);
+      font-size: 1.4rem;
+      transition: all 0.4s;
+    }
+
+    .service-card:hover .icon-wrap {
+      background: var(--accent);
+      color: #fff;
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    /* === PORTOFOLIO CARD === */
+    .portfolio-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      group: true;
+    }
+
+    .portfolio-card img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .portfolio-card:hover img {
+      transform: scale(1.08);
+    }
+
+    .portfolio-card .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.3) 50%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .portfolio-card:hover .overlay { opacity: 1; }
+
+    /* === STATISTIK COUNTER === */
+    .stat-item {
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+    }
+
+    .stat-item::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 25%; height: 50%;
+      width: 1px;
+      background: #2a2a2a;
+    }
+
+    .stat-item:last-child::after { display: none; }
+
+    /* === TESTIMONI === */
+    .testi-card {
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      padding: 2rem;
+      transition: all 0.3s;
+    }
+
+    .testi-card:hover {
+      border-color: rgba(255,107,53,0.25);
+      background: #1a1a1a;
+    }
+
+    /* === NAV LINK UNDERLINE === */
+    .nav-link {
+      position: relative;
+      color: #999;
+      transition: color 0.3s;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0;
+      width: 0; height: 2px;
+      background: var(--accent);
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 1px;
+    }
+
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* === TOMBOL PRIMER === */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-light);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px -8px rgba(255, 107, 53, 0.4);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      background: transparent;
+      color: #e8e8e8;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      font-size: 0.95rem;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* === PARTIKEL CANVAS === */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* === MARQUEE === */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 30s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    /* === CUSTOM CURSOR GLOW (desktop) === */
+    .cursor-glow {
+      position: fixed;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,53,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s;
+    }
+
+    /* === INPUT STYLE === */
+    .input-field {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      background: #141414;
+      border: 1px solid #2a2a2a;
+      border-radius: 12px;
+      color: #e8e8e8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .input-field::placeholder { color: #555; }
+
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+    }
+
+    /* === MOBILE NAV === */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.97);
+      backdrop-filter: blur(20px);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s;
+    }
+
+    .mobile-menu.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .mobile-menu a {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 600;
+      color: #e8e8e8;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .mobile-menu a:hover { color: var(--accent); }
+
+    /* === TOAST === */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #1a1a1a;
+      border: 1px solid var(--accent);
+      color: #e8e8e8;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      z-index: 10000;
+      transform: translateY(120%);
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .toast.show { transform: translateY(0); }
+
+    /* === REDUCED MOTION === */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .stat-item::after { display: none; }
+      .cursor-glow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Noise Overlay -->
+  <div class="noise" aria-hidden="true"></div>
+
+  <!-- Cursor Glow -->
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+
+  <!-- Toast Notifikasi -->
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check text-accent text-lg"></i>
+    <span id="toastMsg">Pesan berhasil dikirim!</span>
+  </div>
+
+  <!-- ========== NAVIGASI ========== -->
+  <header class="fixed top-0 left-0 w-full z-50 transition-all duration-500" id="navbar">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#hero" class="flex items-center gap-2 text-fg font-display font-bold text-xl tracking-tight no-underline">
+        <span class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center text-white text-sm font-bold">A</span>
+        Arka Studio
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8" aria-label="Navigasi utama">
+        <a href="#layanan" class="nav-link font-body text-sm">Layanan</a>
+        <a href="#karya" class="nav-link font-body text-sm">Karya</a>
+        <a href="#tentang" class="nav-link font-body text-sm">Tentang</a>
+        <a href="#testimoni" class="nav-link font-body text-sm">Testimoni</a>
+        <a href="#kontak" class="btn-primary text-sm" style="padding: 0.65rem 1.5rem;">Hubungi Kami</a>
+      </nav>
+
+      <!-- Hamburger -->
+      <button class="md:hidden text-fg text-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded" id="hamburger" aria-label="Buka menu navigasi">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu" role="dialog" aria-label="Menu navigasi mobile">
+    <button class="absolute top-6 right-6 text-fg text-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded" id="closeMenu" aria-label="Tutup menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <a href="#layanan" class="mobile-nav-link">Layanan</a>
+    <a href="#karya" class="mobile-nav-link">Karya</a>
+    <a href="#tentang" class="mobile-nav-link">Tentang</a>
+    <a href="#testimoni" class="mobile-nav-link">Testimoni</a>
+    <a href="#kontak" class="mobile-nav-link">Kontak</a>
+  </div>
+
+  <!-- ========== HERO ========== -->
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <!-- Mesh Gradient -->
+    <div class="hero-mesh" aria-hidden="true">
+      <div class="blob"></div>
+      <div class="blob"></div>
+      <div class="blob"></div>
+    </div>
+    <div class="grid-pattern" aria-hidden="true"></div>
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+    <!-- Konten Hero -->
+    <div class="relative z-10 text-center px-6 max-w-5xl mx-auto">
+      <div class="reveal mb-6">
+        <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-border bg-surface/60 backdrop-blur-sm text-sm text-muted font-body">
+          <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+          Menerima Proyek Baru untuk 2025
+        </span>
+      </div>
+
+      <h1 class="reveal reveal-delay-1 font-display font-bold text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[0.95] tracking-tight mb-8">
+        Kami Ciptakan<br>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent via-accent-light to-warm">Pengalaman Digital</span><br>
+        yang Berkesan
+      </h1>
+
+      <p class="reveal reveal-delay-2 font-body text-muted text-lg sm:text-xl max-w-2xl mx-auto mb-10 leading-relaxed">
+        Studio kreatif yang menggabungkan desain striking, teknologi mutakhir, dan strategi cerdas untuk mengubah visi Anda menjadi kenyataan digital.
+      </p>
+
+      <div class="reveal reveal-delay-3 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#karya" class="btn-primary">
+          Lihat Karya Kami
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+        <a href="#tentang" class="btn-outline">
+          <i class="fa-solid fa-play text-xs"></i>
+          Pelajari Lebih
+        </a>
+      </div>
+
+      <!-- Scroll Indicator -->
+      <div class="reveal reveal-delay-4 mt-20 flex flex-col items-center gap-2 text-muted text-xs font-body">
+        <span>Gulir ke bawah</span>
+        <div class="w-5 h-8 rounded-full border border-border flex items-start justify-center p-1">
+          <div class="w-1 h-2 rounded-full bg-accent animate-bounce"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== MARQUEE KLIEN ========== -->
+  <section class="border-y border-border py-6 overflow-hidden bg-surface/50">
+    <div class="marquee-track" aria-label="Daftar klien mitra">
+      <div class="flex items-center gap-16 px-8 text-muted font-display font-medium text-lg tracking-wider opacity-40">
+        <span>TEKNOLOGI NUSANTARA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>MAJU BERSAMA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>STUDIO KREATIF ID</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>DIGITAL PRIMA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>ARTHA GROUP</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>NEXAWAVE</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>VORA DESIGN</span>
+        <span class="text-accent/30">&#9670;</span>
+      </div>
+      <div class="flex items-center gap-16 px-8 text-muted font-display font-medium text-lg tracking-wider opacity-40">
+        <span>TEKNOLOGI NUSANTARA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>MAJU BERSAMA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>STUDIO KREATIF ID</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>DIGITAL PRIMA</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>ARTHA GROUP</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>NEXAWAVE</span>
+        <span class="text-accent/30">&#9670;</span>
+        <span>VORA DESIGN</span>
+        <span class="text-accent/30">&#9670;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== LAYANAN ========== -->
+  <section id="layanan" class="py-28 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <p class="reveal font-display text-accent text-sm font-semibold tracking-widest uppercase mb-3">Layanan Kami</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl tracking-tight mb-5">
+          Solusi Lengkap untuk<br>Kebutuhan Digital Anda
+        </h2>
+        <p class="reveal reveal-delay-2 font-body text-muted text-lg max-w-2xl mx-auto">
+          Dari konsep awal hingga peluncuran, kami tangani setiap tahap dengan presisi dan kreativitas tinggi.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Kartu 1 -->
+        <div class="service-card reveal">
+          <div class="icon-wrap mb-5">
+            <i class="fa-solid fa-pen-nib"></i>
+          </div>
+          <h3 class="font-display font-semibold text-lg mb-3">Desain Antarmuka</h3>
+          <p class="font-body text-muted text-sm leading-relaxed">UI/UX yang intuitif dan menawan, dirancang berdasarkan riset pengguna mendalam untuk konversi maksimal.</p>
+        </div>
+
+        <!-- Kartu 2 -->
+        <div class="service-card reveal reveal-delay-1">
+          <div class="icon-wrap mb-5">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <h3 class="font-display font-semibold text-lg mb-3">Pengembangan Web</h3>
+          <p class="font-body text-muted text-sm leading-relaxed">Aplikasi web modern dengan performa tinggi, responsif sempurna, dan arsitektur yang scalable.</p>
+        </div>
+
+        <!-- Kartu 3 -->
+        <div class="service-card reveal reveal-delay-2">
+          <div class="icon-wrap mb-5">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <h3 class="font-display font-semibold text-lg mb-3">Desain 3D & Motion</h3>
+          <p class="font-body text-muted text-sm leading-relaxed">Visualisasi tiga dimensi dan animasi yang memukau untuk meningkatkan engagement brand Anda.</p>
+        </div>
+
+        <!-- Kartu 4 -->
+        <div class="service-card reveal reveal-delay-3">
+          <div class="icon-wrap mb-5">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <h3 class="font-display font-semibold text-lg mb-3">Strategi Digital</h3>
+          <p class="font-body text-muted text-sm leading-relaxed">Perencanaan berbasis data dan analisis kompetitif untuk memastikan pertumbuhan bisnis berkelanjutan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== PORTOFOLIO / KARYA ========== -->
+  <section id="karya" class="py-28 px-6 bg-surface/30">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-14 gap-6">
+        <div>
+          <p class="reveal font-display text-accent text-sm font-semibold tracking-widest uppercase mb-3">Karya Pilihan</p>
+          <h2 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl tracking-tight">
+            Proyek Terbaru Kami
+          </h2>
+        </div>
+        <a href="#" class="reveal reveal-delay-2 btn-outline text-sm" style="padding: 0.65rem 1.5rem;">
+          Lihat Semua
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Karya 1 - Besar -->
+        <div class="portfolio-card reveal lg:col-span-2 lg:row-span-2 aspect-[4/3] lg:aspect-auto lg:h-full">
+          <img src="https://picsum.photos/seed/arka-project1/900/700.jpg" alt="Proyek Horizon Fintech" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">Fintech</span>
+            <h3 class="font-display font-bold text-xl mb-1">Horizon Fintech Platform</h3>
+            <p class="text-muted text-sm font-body">Desain dan pengembangan dashboard keuangan real-time dengan visualisasi data interaktif.</p>
+          </div>
+        </div>
+
+        <!-- Karya 2 -->
+        <div class="portfolio-card reveal reveal-delay-1 aspect-[4/3]">
+          <img src="https://picsum.photos/seed/arka-project2/500/400.jpg" alt="Proyek Verdant" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">E-Commerce</span>
+            <h3 class="font-display font-bold text-lg mb-1">Verdant Organic</h3>
+            <p class="text-muted text-sm font-body">Marketplace organik premium dengan pengalaman belanja yang imersif.</p>
+          </div>
+        </div>
+
+        <!-- Karya 3 -->
+        <div class="portfolio-card reveal reveal-delay-2 aspect-[4/3]">
+          <img src="https://picsum.photos/seed/arka-project3/500/400.jpg" alt="Proyek Aether" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">SaaS</span>
+            <h3 class="font-display font-bold text-lg mb-1">Aether Analytics</h3>
+            <p class="text-muted text-sm font-body">Platform analitik berbasis AI untuk monitoring performa bisnis.</p>
+          </div>
+        </div>
+
+        <!-- Karya 4 -->
+        <div class="portfolio-card reveal aspect-[4/3]">
+          <img src="https://picsum.photos/seed/arka-project4/500/400.jpg" alt="Proyek Lumina" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">Brand Identity</span>
+            <h3 class="font-display font-bold text-lg mb-1">Lumina Architecture</h3>
+            <p class="text-muted text-sm font-body">Identitas visual lengkap untuk firma arsitektur kelas internasional.</p>
+          </div>
+        </div>
+
+        <!-- Karya 5 -->
+        <div class="portfolio-card reveal reveal-delay-1 aspect-[4/3]">
+          <img src="https://picsum.photos/seed/arka-project5/500/400.jpg" alt="Proyek Kinetic" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">Motion Design</span>
+            <h3 class="font-display font-bold text-lg mb-1">Kinetic Sports</h3>
+            <p class="text-muted text-sm font-body">Motion graphic dan branding untuk brand olahraga terdepan.</p>
+          </div>
+        </div>
+
+        <!-- Karya 6 -->
+        <div class="portfolio-card reveal reveal-delay-2 aspect-[4/3]">
+          <img src="https://picsum.photos/seed/arka-project6/500/400.jpg" alt="Proyek Nusa" loading="lazy">
+          <div class="overlay">
+            <span class="text-accent text-xs font-display font-semibold tracking-wider uppercase mb-2">Travel Platform</span>
+            <h3 class="font-display font-bold text-lg mb-1">Nusa Travel</h3>
+            <p class="text-muted text-sm font-body">Platform pemesanan perjalanan dengan peta interaktif 3D.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STATISTIK ========== -->
+  <section class="py-20 px-6 border-y border-border">
+    <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4">
+      <div class="stat-item reveal">
+        <div class="font-display font-bold text-4xl sm:text-5xl text-fg mb-1" data-count="147">0</div>
+        <div class="font-body text-muted text-sm">Proyek Selesai</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="font-display font-bold text-4xl sm:text-5xl text-fg mb-1" data-count="62">0</div>
+        <div class="font-body text-muted text-sm">Klien Aktif</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="font-display font-bold text-4xl sm:text-5xl text-fg mb-1" data-count="8">0</div>
+        <div class="font-body text-muted text-sm">Tahun Pengalaman</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-3">
+        <div class="font-display font-bold text-4xl sm:text-5xl text-accent mb-1" data-count="99" data-suffix="%">0%</div>
+        <div class="font-body text-muted text-sm">Kepuasan Klien</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TENTANG ========== -->
+  <section id="tentang" class="py-28 px-6">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
+      <!-- Gambar -->
+      <div class="reveal relative">
+        <div class="rounded-2xl overflow-hidden aspect-[4/5]">
+          <img src="https://picsum.photos/seed/arka-team/700/880.jpg" alt="Tim Arka Studio" class="w-full h-full object-cover" loading="lazy">
+        </div>
+        <!-- Floating Card -->
+        <div class="absolute -bottom-6 -right-6 bg-card border border-border rounded-xl p-5 shadow-2xl shadow-black/50 backdrop-blur-sm">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-lg bg-accent/15 flex items-center justify-center text-accent">
+              <i class="fa-solid fa-trophy"></i>
+            </div>
+            <div>
+              <div class="font-display font-bold text-lg">Top 5</div>
+              <div class="font-body text-muted text-xs">Studio Kreatif Indonesia 2024</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teks -->
+      <div>
+        <p class="reveal font-display text-accent text-sm font-semibold tracking-widest uppercase mb-3">Tentang Kami</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl tracking-tight mb-6 leading-tight">
+          Kreativitas yang Didukung oleh Teknikalitas
+        </h2>
+        <p class="reveal reveal-delay-2 font-body text-muted text-lg leading-relaxed mb-6">
+          Arka Studio lahir dari keyakinan bahwa desain hebat bukan hanya soal keindahan visual, tapi juga bagaimana sebuah produk digital mampu memecahkan masalah nyata dan memberikan pengalaman yang tak terlupakan.
+        </p>
+        <p class="reveal reveal-delay-3 font-body text-muted leading-relaxed mb-8">
+          Dengan tim yang terdiri dari desainer, engineer, dan strategis berpengalaman, kami telah membantu lebih dari 60 brand dari berbagai industri untuk bertransformasi secara digital — dari startup baru hingga korporasi yang sudah mapan.
+        </p>
+
+        <!-- Keahlian -->
+        <div class="reveal reveal-delay-4 grid grid-cols-2 gap-4 mb-8">
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">React & Next.js</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">Three.js & WebGL</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">Figma & Design System</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">Node.js & Python</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">Motion & After Effects</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-2 h-2 rounded-full bg-accent flex-shrink-0"></div>
+            <span class="font-body text-sm text-fg">Cloud & DevOps</span>
+          </div>
+        </div>
+
+        <a href="#kontak" class="reveal reveal-delay-4 btn-primary">
+          Mulai Proyek Bersama
+          <i class="fa-solid fa-arrow-right text-sm"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TESTIMONI ========== -->
+  <section id="testimoni" class="py-28 px-6 bg-surface/30">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16">
+        <p class="reveal font-display text-accent text-sm font-semibold tracking-widest uppercase mb-3">Testimoni</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl tracking-tight mb-5">
+          Apa Kata Mereka
+        </h2>
+        <p class="reveal reveal-delay-2 font-body text-muted text-lg max-w-2xl mx-auto">
+          Kepuasan klien adalah bukti nyata dari komitmen kami terhadap kualitas.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <!-- Testi 1 -->
+        <div class="testi-card reveal">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+          </div>
+          <p class="font-body text-fg/80 text-sm leading-relaxed mb-6">
+            "Arka Studio benar-benar memahami visi kami. Hasil akhirnya melampaui ekspektasi — desain yang clean, performa yang cepat, dan pengalaman pengguna yang sangat intuitif."
+          </p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/person1/80/80.jpg" alt="Rina Widodo" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <div class="font-display font-semibold text-sm">Rina Widodo</div>
+              <div class="font-body text-muted text-xs">CEO, Horizon Fintech</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testi 2 -->
+        <div class="testi-card reveal reveal-delay-1">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+          </div>
+          <p class="font-body text-fg/80 text-sm leading-relaxed mb-6">
+            "Kolaborasi yang sangat menyenangkan. Tim Arka responsif, komunikatif, dan selalu memberikan solusi kreatif untuk setiap tantangan yang muncul selama proyek."
+          </p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/person2/80/80.jpg" alt="Budi Santoso" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <div class="font-display font-semibold text-sm">Budi Santoso</div>
+              <div class="font-body text-muted text-xs">Founder, Verdant Organic</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testi 3 -->
+        <div class="testi-card reveal reveal-delay-2">
+          <div class="flex gap-1 mb-4">
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+            <i class="fa-solid fa-star text-accent text-sm"></i>
+          </div>
+          <p class="font-body text-fg/80 text-sm leading-relaxed mb-6">
+            "Setelah bekerja sama dengan Arka, konversi website kami meningkat 340%. Mereka tidak hanya mendesain, tapi benar-benar memikirkan bisnis di balik setiap keputusan desain."
+          </p>
+          <div class="flex items-center gap-3">
+            <img src="https://picsum.photos/seed/person3/80/80.jpg" alt="Maya Putri" class="w-10 h-10 rounded-full object-cover">
+            <div>
+              <div class="font-display font-semibold text-sm">Maya Putri</div>
+              <div class="font-body text-muted text-xs">CMO, Aether Analytics</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== KONTAK ========== -->
+  <section id="kontak" class="py-28 px-6">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16">
+      <!-- Info -->
+      <div>
+        <p class="reveal font-display text-accent text-sm font-semibold tracking-widest uppercase mb-3">Hubungi Kami</p>
+        <h2 class="reveal reveal-delay-1 font-display font-bold text-4xl sm:text-5xl tracking-tight mb-6 leading-tight">
+          Siap Memulai Proyek Anda?
+        </h2>
+        <p class="reveal reveal-delay-2 font-body text-muted text-lg leading-relaxed mb-10">
+          Ceritakan ide Anda kepada kami. Tim kami akan merespons dalam 24 jam kerja untuk mendiskusikan bagaimana kami bisa membantu.
+        </p>
+
+        <div class="space-y-6">
+          <div class="reveal reveal-delay-3 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+              <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div>
+              <div class="font-display font-semibold text-sm mb-1">Email</div>
+              <div class="font-body text-muted text-sm">halo@arkastudio.id</div>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-4 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+              <i class="fa-solid fa-phone"></i>
+            </div>
+            <div>
+              <div class="font-display font-semibold text-sm mb-1">Telepon</div>
+              <div class="font-body text-muted text-sm">+62 21 5555 7890</div>
+            </div>
+          </div>
+          <div class="reveal reveal-delay-4 flex items-start gap-4">
+            <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center text-accent flex-shrink-0">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div>
+              <div class="font-display font-semibold text-sm mb-1">Kantor</div>
+              <div class="font-body text-muted text-sm">Jl. Sudirman No. 88, Lantai 15<br>Jakarta Selatan, 12190</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="reveal reveal-delay-2">
+        <form id="contactForm" class="bg-card border border-border rounded-2xl p-8 space-y-5" novalidate>
+          <div class="grid sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block font-display text-sm font-medium mb-2" for="nama">Nama</label>
+              <input type="text" id="nama" class="input-field" placeholder="Nama lengkap Anda" required>
+            </div>
+            <div>
+              <label class="block font-display text-sm font-medium mb-2" for="email">Email</label>
+              <input type="email" id="email" class="input-field" placeholder="email@contoh.com" required>
+            </div>
+          </div>
+          <div>
+            <label class="block font-display text-sm font-medium mb-2" for="layananSelect">Layanan</label>
+            <select id="layananSelect" class="input-field" style="appearance: none; background-image: url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23777%22 stroke-width=%222%22><polyline points=%226 9 12 15 18 9%22/></svg>'); background-repeat: no-repeat; background-position: right 1rem center;">
+              <option value="">Pilih layanan yang diinginkan</option>
+              <option value="uiux">Desain Antarmuka (UI/UX)</option>
+              <option value="web">Pengembangan Web</option>
+              <option value="3d">Desain 3D & Motion</option>
+              <option value="strategy">Strategi Digital</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-display text-sm font-medium mb-2" for="pesan">Pesan</label>
+            <textarea id="pesan" class="input-field" rows="5" placeholder="Ceritakan tentang proyek Anda..." required></textarea>
+          </div>
+          <button type="submit" class="btn-primary w-full justify-center">
+            Kirim Pesan
+            <i class="fa-solid fa-paper-plane text-sm"></i>
+          </button>
+          <p id="formError" class="text-red-400 text-sm font-body hidden"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="border-t border-border py-16 px-6">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12 mb-14">
+        <!-- Kolom 1 -->
+        <div>
+          <div class="flex items-center gap-2 text-fg font-display font-bold text-lg mb-5">
+            <span class="w-7 h-7 rounded-lg bg-accent flex items-center justify-center text-white text-xs font-bold">A</span>
+            Arka Studio
+          </div>
+          <p class="font-body text-muted text-sm leading-relaxed mb-6">
+            Studio kreatif digital yang berfokus pada kualitas, inovasi, dan dampak nyata bagi bisnis klien.
+          </p>
+          <div class="flex gap-3">
+            <a href="#" class="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/30 transition-all text-sm" aria-label="Instagram">
+              <i class="fa-brands fa-instagram"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/30 transition-all text-sm" aria-label="Twitter/X">
+              <i class="fa-brands fa-x-twitter"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/30 transition-all text-sm" aria-label="LinkedIn">
+              <i class="fa-brands fa-linkedin-in"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-lg bg-card border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/30 transition-all text-sm" aria-label="Dribbble">
+              <i class="fa-brands fa-dribbble"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Kolom 2 -->
+        <div>
+          <h4 class="font-display font-semibold text-sm mb-5">Layanan</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Desain UI/UX</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Pengembangan Web</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Desain 3D & Motion</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Strategi Digital</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Konsultasi</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 3 -->
+        <div>
+          <h4 class="font-display font-semibold text-sm mb-5">Perusahaan</h4>
+          <ul class="space-y-3">
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Tentang Kami</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Karir</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Blog</a></li>
+            <li><a href="#" class="font-body text-muted text-sm hover:text-accent transition-colors">Press Kit</a></li>
+          </ul>
+        </div>
+
+        <!-- Kolom 4 -->
+        <div>
+          <h4 class="font-display font-semibold text-sm mb-5">Newsletter</h4>
+          <p class="font-body text-muted text-sm mb-4">Dapatkan insight terbaru langsung ke inbox Anda.</p>
+          <form id="newsletterForm" class="flex gap-2">
+            <input type="email" class="input-field text-sm flex-1" placeholder="Email Anda" required style="padding: 0.65rem 1rem;">
+            <button type="submit" class="px-4 bg-accent hover:bg-accent-light text-white rounded-xl transition-all text-sm font-display font-semibold flex-shrink-0" aria-label="Berlangganan newsletter">
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Garis Bawah -->
+      <div class="border-t border-border pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="font-body text-muted text-xs">2025 Arka Studio. Seluruh hak cipta dilindungi.</p>
+        <div class="flex gap-6">
+          <a href="#" class="font-body text-muted text-xs hover:text-accent transition-colors">Kebijakan Privasi</a>
+          <a href="#" class="font-body text-muted text-xs hover:text-accent transition-colors">Syarat & Ketentuan</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ==========================================
+    // PARTIKEL DI HERO
+    // ==========================================
+    (function() {
+      const canvas = document.getElementById('particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let mouseX = 0, mouseY = 0;
+      let width, height;
+
+      function resize() {
+        const hero = document.getElementById('hero');
+        width = canvas.width = hero.offsetWidth;
+        height = canvas.height = hero.offsetHeight;
+      }
+
+      // Membuat partikel
+      function createParticles() {
+        particles = [];
+        const count = Math.min(80, Math.floor((width * height) / 15000));
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            r: Math.random() * 1.5 + 0.5,
+            opacity: Math.random() * 0.5 + 0.2
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          // Wrap around
+          if (p.x < 0) p.x = width;
+          if (p.x > width) p.x = 0;
+          if (p.y < 0) p.y = height;
+          if (p.y > height) p.y = 0;
+
+          // Gambar titik
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.1, p.r), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 107, 53, ${p.opacity})`;
+          ctx.fill();
+
+          // Hubungkan partikel yang dekat
+          for (let j = i + 1; j < particles.length; j++) {
+            const p2 = particles[j];
+            const dx = p.x - p2.x;
+            const dy = p.y - p2.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 120) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.strokeStyle = `rgba(255, 107, 53, ${0.08 * (1 - dist / 120)})`;
+              ctx.lineWidth = 0.5;
+              ctx.stroke();
+            }
+          }
+
+          // Reaksi terhadap mouse
+          const mdx = p.x - mouseX;
+          const mdy = p.y - mouseY;
+          const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mdist < 150) {
+            const force = (150 - mdist) / 150 * 0.02;
+            p.vx += mdx * force;
+            p.vy += mdy * force;
+          }
+
+          // Batasi kecepatan
+          const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          if (speed > 1.5) {
+            p.vx *= 0.98;
+            p.vy *= 0.98;
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => { resize(); createParticles(); });
+      document.getElementById('hero').addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouseX = e.clientX - rect.left;
+        mouseY = e.clientY - rect.top;
+      });
+
+      resize();
+      createParticles();
+      draw();
+    })();
+
+    // ==========================================
+    // CURSOR GLOW (Desktop)
+    // ==========================================
+    (function() {
+      const glow = document.getElementById('cursorGlow');
+      if (window.matchMedia('(pointer: fine)').matches) {
+        document.addEventListener('mousemove', (e) => {
+          glow.style.left = e.clientX + 'px';
+          glow.style.top = e.clientY + 'px';
+        });
+      } else {
+        glow.style.display = 'none';
+      }
+    })();
+
+    // ==========================================
+    // NAVBAR SCROLL EFEK
+    // ==========================================
+    (function() {
+      const navbar = document.getElementById('navbar');
+      let lastScroll = 0;
+
+      window.addEventListener('scroll', () => {
+        const currentScroll = window.scrollY;
+        if (currentScroll > 80) {
+          navbar.style.background = 'rgba(10, 10, 10, 0.85)';
+          navbar.style.backdropFilter = 'blur(20px)';
+          navbar.style.borderBottom = '1px solid rgba(42, 42, 42, 0.5)';
+        } else {
+          navbar.style.background = 'transparent';
+          navbar.style.backdropFilter = 'none';
+          navbar.style.borderBottom = '1px solid transparent';
+        }
+        lastScroll = currentScroll;
+      });
+    })();
+
+    // ==========================================
+    // MOBILE MENU
+    // ==========================================
+    (function() {
+      const hamburger = document.getElementById('hamburger');
+      const closeBtn = document.getElementById('closeMenu');
+      const menu = document.getElementById('mobileMenu');
+      const links = menu.querySelectorAll('a');
+
+      function openMenu() { menu.classList.add('open'); document.body.style.overflow = 'hidden'; }
+      function closeMenu() { menu.classList.remove('open'); document.body.style.overflow = ''; }
+
+      hamburger.addEventListener('click', openMenu);
+      closeBtn.addEventListener('click', closeMenu);
+      links.forEach(link => link.addEventListener('click', closeMenu));
+    })();
+
+    // ==========================================
+    // SCROLL REVEAL (IntersectionObserver)
+    // ==========================================
+    (function() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+      reveals.forEach(el => observer.observe(el));
+    })();
+
+    // ==========================================
+    // COUNTER ANIMASI STATISTIK
+    // ==========================================
+    (function() {
+      const counters = document.querySelectorAll('[data-count]');
+      let counted = new Set();
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting && !counted.has(entry.target)) {
+            counted.add(entry.target);
+            const el = entry.target;
+            const target = parseInt(el.dataset.count);
+            const suffix = el.dataset.suffix || '+';
+            const duration = 2000;
+            const startTime = performance.now();
+
+            function update(now) {
+              const elapsed = now - startTime;
+              const progress = Math.min(elapsed / duration, 1);
+              // Easing: ease-out cubic
+              const eased = 1 - Math.pow(1 - progress, 3);
+              const current = Math.round(eased * target);
+              el.textContent = current + suffix;
+              if (progress < 1) requestAnimationFrame(update);
+            }
+
+            requestAnimationFrame(update);
+          }
+        });
+      }, { threshold: 0.5 });
+
+      counters.forEach(el => observer.observe(el));
+    })();
+
+    // ==========================================
+    // FORM KONTAK
+    // ==========================================
+    (function() {
+      const form = document.getElementById('contactForm');
+      const errorEl = document.getElementById('formError');
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      }
+
+      function hideError() {
+        errorEl.classList.add('hidden');
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        hideError();
+
+        const nama = document.getElementById('nama').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const pesan = document.getElementById('pesan').value.trim();
+        const layanan = document.getElementById('layananSelect').value;
+
+        // Validasi
+        if (!nama) { showError('Nama tidak boleh kosong.'); return; }
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('Masukkan alamat email yang valid.'); return; }
+        if (!layanan) { showError('Silakan pilih layanan yang diinginkan.'); return; }
+        if (!pesan) { showError('Pesan tidak boleh kosong.'); return; }
+        if (pesan.length < 10) { showError('Pesan terlalu singkat. Minimal 10 karakter.'); return; }
+
+        // Simulasi pengiriman
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim...';
+
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = 'Kirim Pesan <i class="fa-solid fa-paper-plane text-sm"></i>';
+          form.reset();
+          showToast('Pesan berhasil dikirim! Kami akan segera menghubungi Anda.');
+        }, 1500);
+      });
+    })();
+
+    // ==========================================
+    // NEWSLETTER FORM
+    // ==========================================
+    (function() {
+      const form = document.getElementById('newsletterForm');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = form.querySelector('input[type="email"]').value.trim();
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showToast('Masukkan alamat email yang valid.');
+          return;
+        }
+        form.reset();
+        showToast('Berhasil berlangganan newsletter!');
+      });
+    })();
+
+    // ==========================================
+    // TOAST NOTIFIKASI
+    // ==========================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); }, 3500);
+    }
+
+    // ==========================================
+    // SMOOTH SCROLL UNTUK LINK ANCHOR
+    // ==========================================
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
